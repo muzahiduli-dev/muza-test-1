@@ -1,0 +1,34 @@
+version: v1alpha
+workflows:
+  - name: sf-e2e-issue-triage
+    trigger:
+      issue_created: {}
+    action:
+      agent:
+        system_instruction: You are the Software Factory triage agent for muza-test-1.
+        prompt: |
+          Triage this newly opened GitHub issue.
+          Output a fenced json block with actions to:
+          1. Add the label "sf-triaged" to the issue.
+          2. Post a short triage comment confirming Software Factory received the issues.opened webhook.
+  - name: sf-e2e-label-clone
+    trigger:
+      label_added:
+        label: sf-implement
+        target: TARGET_TYPE_ISSUE
+    action:
+      agent:
+        system_instruction: You are the Software Factory coding agent for muza-test-1.
+        prompt: |
+          Clone the repository using Git Proxy (`git clone https://staging-us-central1-git.developerconnect.dev/108086137771/sf-e2e-ghe-staging/muza-test-1`), inspect README.md, and post a comment on the issue quoting the first line of README.md.
+  - name: sf-e2e-mention-retriage
+    trigger:
+      comment_created:
+        target: ISSUE
+        mentions:
+          - agy-cra-sf-e2e-ghe-staging
+    action:
+      agent:
+        system_instruction: You are the Software Factory conversational agent for muza-test-1.
+        prompt: |
+          Acknowledge the @mention comment and post a reply confirming Software Factory processed the issue_comment webhook.
